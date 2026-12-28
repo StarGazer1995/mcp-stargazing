@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep failed nights out of empty-search recommendations and retry failed provider queries on subsequent nights. Return structured area errors to MCP clients.
+
 ## 0.12.5 (2026-11-13) — SPF observing workspace integration
 
 - Require and lock published SPF 0.9.7 to include corrected observing controls, mode switching, mobile layout and readable map popups.

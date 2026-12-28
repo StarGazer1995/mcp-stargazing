@@ -3,6 +3,7 @@
 import copy
 import json
 import sys
+from dataclasses import replace
 
 import pytest
 from fastmcp import Client
@@ -61,6 +62,11 @@ def test_preserved_client_evidence_keeps_full_runs_and_rechecks_distinct():
     for client, rows in report['results'].items():
         assert {row['case'] for row in rows} == {scenario.key for scenario in SCENARIOS}
         scenarios = {scenario.key: scenario for scenario in SCENARIOS}
+        # Regrade historical evidence against the contract used in October.
+        key = 'night-window-unavailable'
+        scenarios[key] = replace(
+            scenarios[key], golden=replace(scenarios[key].golden, expected_answer='no_candidates')
+        )
         assert report['metrics'][client]['passed'] == sum(row['passed'] for row in rows)
         for row in rows + report['startup_rechecks'][client]:
             grade = score(scenarios[row['case']], row['answer'], row['calls'])

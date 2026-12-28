@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from src.analysis_cache import ANALYSIS_CACHE, AreaSourceError, generate_cache_key
+from src.analysis_cache import ANALYSIS_CACHE, generate_cache_key
 from src.logging_config import get_logger, get_request_id, set_request_id
 from src.placefinder import StargazingPlaceFinder, get_light_pollution_grid
 from src.response import MCPError, format_error, format_response
@@ -426,7 +426,7 @@ async def analysis_area(
             page=page,
             page_size=page_size,
         )
-    except AreaSourceError as exc:
+    except MCPError as exc:
         return exc.to_response()
     meta: dict[str, Any] = {}
     if capability_result.warnings:
