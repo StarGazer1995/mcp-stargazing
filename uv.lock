@@ -1433,7 +1433,7 @@ wheels = [
 
 [[package]]
 name = "mcp-stargazing"
-version = "0.12.5"
+version = "0.12.6"
 source = { editable = "." }
 dependencies = [
     { name = "astropy" },
@@ -1472,7 +1472,7 @@ requires-dist = [
     { name = "rasterio" },
     { name = "requests" },
     { name = "stargazing-core", specifier = ">=0.2.3", index = "https://pypi.org/simple/" },
-    { name = "stargazing-place-finder", specifier = ">=0.9.7,<1" },
+    { name = "stargazing-place-finder", specifier = ">=0.9.8,<1" },
     { name = "structlog", specifier = ">=26.1.0" },
     { name = "tzlocal" },
 ]
@@ -2800,7 +2800,7 @@ wheels = [
 
 [[package]]
 name = "stargazing-place-finder"
-version = "0.9.7"
+version = "0.9.8"
 source = { registry = "https://pypi.org/simple/" }
 dependencies = [
     { name = "fastapi" },
@@ -2824,9 +2824,9 @@ dependencies = [
     { name = "structlog" },
     { name = "uvicorn", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/63/c0/6c7cf0dfc6c96a81c6e435b1fac2972fc651e8480700458016d54721b7e2/stargazing_place_finder-0.9.7.tar.gz", hash = "sha256:312255ee598547aeb141d1c8f51c6d4ab25d00f64616182003bfb32f6905e910", size = 75505390 }
+sdist = { url = "https://files.pythonhosted.org/packages/15/40/1ac5279dd201c11b8076e047e326bd82adc03a0658b45619fe47a9f4a0c4/stargazing_place_finder-0.9.8.tar.gz", hash = "sha256:e506b86dd1ae3e641327dfd4ec3f6e3b07d62f4abe9b3e7889803098aa07a360", size = 75507355 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ba/73/12f5b487c8c83fda19ef5ca3a93a31b9084b7ef3bd59c2f4f9b8fb96daff/stargazing_place_finder-0.9.7-py3-none-any.whl", hash = "sha256:ed85d9aa527e221ab02bf88ee82c85f2a0f1a3c4c48b89ab6a409f5981c0fe5b", size = 75544728 },
+    { url = "https://files.pythonhosted.org/packages/75/88/d5b0063cc201f8c2add1220d4546f7f8fb4cd3584606fec41f5afca52051/stargazing_place_finder-0.9.8-py3-none-any.whl", hash = "sha256:fbc19fce099c0779acbcc218e12f9c34fccda33d08a4d651a95cadd0023ab597", size = 75546702 },
 ]
 
 [[package]]

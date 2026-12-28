@@ -29,7 +29,7 @@
   </qa_pair>
   <qa_pair>
     <question>Using the frozen evaluation data, plan around Anji on 2024-10-08 when no civil-dark window can be determined. What exact uncertainty code is returned?</question>
-    <answer>no_candidates</answer>
+    <answer>night_window_unavailable</answer>
   </qa_pair>
   <qa_pair>
     <question>Using the frozen evaluation data, compare two historical nights starting 2023-11-18 around Anji. Return the selected local date in YYYY-MM-DD format.</question>

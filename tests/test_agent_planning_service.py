@@ -499,3 +499,36 @@ async def test_sdk_planner_obeys_weather_eligibility_gate(monkeypatch, weather_f
         )
     else:
         assert payload['data']['decision']['observation_window'] is not None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('nights', [1, 2])
+async def test_failed_search_is_not_empty_or_reused_across_nights(nights):
+    from dataclasses import replace
+
+    service, calls = _agent_service()
+    original = service._dependencies.search_places
+    attempts = []
+
+    async def interrupted(**kwargs):
+        attempts.append(kwargs)
+        if len(attempts) == 1:
+            raise MCPError(MCPError.NETWORK_ERROR, 'offline')
+        return await original(**kwargs)
+
+    service = PlanningService(replace(service._dependencies, search_places=interrupted))
+    result = await service.build_agent_plan(
+        AgentPlanningRequest(
+            location=AgentLocationIntent(place_name='浙江省安吉县', radius_km=40),
+            start_date='2026-10-25',
+            nights=nights,
+        )
+    )
+    assert len(attempts) == nights
+    assert result.uncertainties[0].code == 'night_plan_failed'
+    assert 'NETWORK_ERROR' in result.uncertainties[0].message
+    assert '2026-10-25' in result.uncertainties[0].message
+    assert 'no_candidates' not in [item.code for item in result.uncertainties]
+    assert result.next_actions[0].action == 'retry_failed_nights'
+    assert 'expand_search_area' not in [item.action for item in result.next_actions]
+    assert len(calls['search']) == nights - 1

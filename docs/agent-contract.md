@@ -59,6 +59,8 @@ agent 客户端代表性黑盒验收通过后注册。旧入口至少保留一�
 - 为什么第一名优于备选项；
 - 哪些变化可能推翻当前推荐。
 
+逐夜计算失败时，查看 uncertainties 中的日期与错误码。暗夜窗口无法确定时返回 `night_window_unavailable`，其他逐夜规划失败返回 `night_plan_failed` 并附上游错误码。按 `retry_failed_nights` 重试受影响的日期。其余日期仍可参与排序。只有查询完整且候选为空时才建议 `expand_search_area`。
+
 规划天气必须绑定所选夜晚的逐小时预报，不得用查询时当前天气或日均值代替。
 天气 evidence 的 facts 记录 provider、时区化的统计起止、可用预报时次与云层统计；
 缺失、超出时效和部分覆盖须进入 notes/uncertainties。完全没有可用时段时不得给天气

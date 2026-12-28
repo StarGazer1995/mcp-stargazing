@@ -191,7 +191,7 @@ GOLDEN_SCENARIOS: tuple[GoldenScenario, ...] = (
             'Using the frozen evaluation data, plan around Anji on 2024-10-08 when no civil-dark '
             'window can be determined. What exact uncertainty code is returned?'
         ),
-        expected_answer='no_candidates',
+        expected_answer='night_window_unavailable',
         expected_path='uncertainties.0.code',
         request=_request('2024-10-08', ObservationStyle.BALANCED),
         locations=(_DARK_RIDGE,),

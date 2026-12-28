@@ -54,8 +54,13 @@ This project uses [uv](https://github.com/astral-sh/uv) for dependency managemen
 
 You can also run the server using Docker, which handles all dependencies and data initialization automatically.
 
-Docker catalog downloads use the official `simbad.harvard.edu` mirror. Override with
-`--build-arg SIMBAD_SERVER=simbad.cds.unistra.fr` to use the Strasbourg service.
+Docker and PyPI use the same checked-in catalog, verified against
+`src/data/objects.sha256`. Release 0.12.6 retains the 10,859 entries from the
+0.12.5 wheel. To refresh a release snapshot, run the downloader, review the
+catalog changes, then run `sha256sum src/data/objects.json > src/data/objects.sha256`
+and commit both files. To request a fresh catalog for a local Docker build, use
+`--build-arg SIMBAD_SERVER=simbad.harvard.edu` or
+`--build-arg SIMBAD_SERVER=simbad.cds.unistra.fr`.
 Standalone downloads retain the astroquery default unless `SIMBAD_SERVER` is set.
 The selected server is tried first; failed connection/query batches retry once and
 switch to the other official mirror. Subsequent batches prefer the working mirror.
@@ -107,7 +112,7 @@ Container
 │
 Dependency resolution (single venv, no duplication):
   stargazing-core>=0.2.3  ←  resolved once from PyPI
-  stargazing-place-finder>=0.9.7
+  stargazing-place-finder>=0.9.8
   fastapi, uvicorn, ...   ←  SPF's transitive deps
 ```
 
@@ -499,6 +504,13 @@ Provider stage logs (`planning_stage`) record elapsed seconds, outcome and reque
 request-local cache reads (`planning_cache_read`) are separate. Concurrent stage durations
 must not be added as wall-clock latency. Timing uses a monotonic clock and never changes the
 MCP response envelope or writes into the stdio protocol stream.
+
+### GIS query recovery
+
+If required location or town data is unavailable, `analysis_area` returns a structured
+`NETWORK_ERROR` or `EXTERNAL_API_ERROR`. Retry the same bounds after recovery. A
+successful empty search remains cacheable. For `retry_failed_nights`, check the
+affected dates in `uncertainties` before expanding the search area.
 
 ### Shared imaging presets and ranking
 

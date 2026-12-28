@@ -1306,7 +1306,12 @@ class PlanningService:
                             },
                             'planning_cache_read',
                         )
-                return await tasks[key]
+                try:
+                    return await tasks[key]
+                except Exception:
+                    # A later night can retry a transient provider failure.
+                    del tasks[key]
+                    raise
 
             cached._planning_timed = True
             return cached
@@ -1517,6 +1522,26 @@ class PlanningService:
         evidence: list[PlanningEvidence] = []
         retrieved_at = self._dependencies.now().isoformat()
 
+        failed_nights = [night for night in plan.nights if night.error]
+        for night in failed_nights:
+            window_failed = 'night_window_unavailable' in night.warnings
+            code = 'night_window_unavailable' if window_failed else 'night_plan_failed'
+            uncertainties.append(
+                PlanningUncertainty(
+                    code=code,
+                    level=UncertaintyLevel.HIGH,
+                    message=f'{night.date}: {", ".join(night.warnings)}',
+                    impact='This night could not be evaluated and is excluded from ranking.',
+                )
+            )
+        if failed_nights:
+            next_actions.append(
+                PlanningNextAction(
+                    action='retry_failed_nights',
+                    reason='Recheck unavailable inputs and retry the affected dates.',
+                )
+            )
+
         for reference_date, candidate, reference_plan in reference_choices:
             status = _candidate_weather_status(candidate)
             uncertainties.append(
@@ -1592,17 +1617,16 @@ class PlanningService:
                         reason='No supported session is available; refresh dated forecasts.',
                     )
                 )
-            uncertainties.append(
-                PlanningUncertainty(
-                    code='no_recommendable_session' if reference_choices else 'no_candidates',
-                    level=UncertaintyLevel.HIGH,
-                    message=(
-                        'No weather-supported session can be recommended for the requested period.'
-                    ),
-                    impact='A first-choice session cannot be selected.',
+            if reference_choices or not failed_nights:
+                uncertainties.append(
+                    PlanningUncertainty(
+                        code='no_recommendable_session' if reference_choices else 'no_candidates',
+                        level=UncertaintyLevel.HIGH,
+                        message=('No weather-supported session is available for this period.'),
+                        impact='A first-choice session cannot be selected.',
+                    )
                 )
-            )
-            if not reference_choices:
+            if not reference_choices and not failed_nights:
                 next_actions.append(
                     PlanningNextAction(
                         action='expand_search_area',
