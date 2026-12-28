@@ -22,7 +22,8 @@ def test_spf_requirement_and_installed_version_include_target_guidance():
     assert Version('0.9.4') not in requirement.specifier
     assert Version('0.9.5') not in requirement.specifier
     assert Version('0.9.6') not in requirement.specifier
-    assert Version('0.9.7') in requirement.specifier
+    assert Version('0.9.7') not in requirement.specifier
+    assert Version('0.9.8') in requirement.specifier
     assert Version(version('stargazing-place-finder')) in requirement.specifier
 
 

@@ -107,7 +107,7 @@ Container
 │
 Dependency resolution (single venv, no duplication):
   stargazing-core>=0.2.3  ←  resolved once from PyPI
-  stargazing-place-finder>=0.9.7
+  stargazing-place-finder>=0.9.8
   fastapi, uvicorn, ...   ←  SPF's transitive deps
 ```
 
@@ -499,6 +499,13 @@ Provider stage logs (`planning_stage`) record elapsed seconds, outcome and reque
 request-local cache reads (`planning_cache_read`) are separate. Concurrent stage durations
 must not be added as wall-clock latency. Timing uses a monotonic clock and never changes the
 MCP response envelope or writes into the stdio protocol stream.
+
+### GIS query recovery
+
+If required location or town data is unavailable, `analysis_area` returns a structured
+`NETWORK_ERROR` or `EXTERNAL_API_ERROR`. Retry the same bounds after recovery. A
+successful empty search remains cacheable. For `retry_failed_nights`, check the
+affected dates in `uncertainties` before expanding the search area.
 
 ### Shared imaging presets and ranking
 

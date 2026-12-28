@@ -2,6 +2,10 @@
 
 This roadmap tracks the remaining agent-facing, harness, and feature work for `mcp-stargazing`.
 
+## Recently completed: 0.12.6 GIS failure recovery
+
+- Require SPF 0.9.8. Keep failed searches out of caches and retry unavailable nights separately from valid empty results.
+
 ## Recently completed: 0.12.5 SPF observing workspace integration
 
 - Published SPF 0.9.7 is the minimum and locked dependency for corrected observing controls, mobile layout and map popup colors.
