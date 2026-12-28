@@ -54,8 +54,13 @@ This project uses [uv](https://github.com/astral-sh/uv) for dependency managemen
 
 You can also run the server using Docker, which handles all dependencies and data initialization automatically.
 
-Docker catalog downloads use the official `simbad.harvard.edu` mirror. Override with
-`--build-arg SIMBAD_SERVER=simbad.cds.unistra.fr` to use the Strasbourg service.
+Docker and PyPI use the same checked-in catalog, verified against
+`src/data/objects.sha256`. Release 0.12.6 retains the 10,859 entries from the
+0.12.5 wheel. To refresh a release snapshot, run the downloader, review the
+catalog changes, then run `sha256sum src/data/objects.json > src/data/objects.sha256`
+and commit both files. To request a fresh catalog for a local Docker build, use
+`--build-arg SIMBAD_SERVER=simbad.harvard.edu` or
+`--build-arg SIMBAD_SERVER=simbad.cds.unistra.fr`.
 Standalone downloads retain the astroquery default unless `SIMBAD_SERVER` is set.
 The selected server is tried first; failed connection/query batches retry once and
 switch to the other official mirror. Subsequent batches prefer the working mirror.

@@ -43,11 +43,8 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Refresh deep-sky catalog data
-        run: |
-          python -m pip install --upgrade pip
-          pip install astroquery astropy numpy
-          python scripts/download_data.py
+      - name: Verify the reviewed catalog shared with Docker
+        run: sha256sum -c src/data/objects.sha256
 
       - name: Install build dependencies
         run: pip install build

@@ -2,6 +2,7 @@
 
 ## 0.12.6 (2026-12-28) — GIS and night planning recovery
 
+- Verify the 0.12.5 catalog snapshot in Docker and PyPI builds so SIMBAD outages cannot change release data.
 - Require SPF 0.9.8 for GIS error propagation and cache invalidation.
 
 - Keep failed nights out of empty-search recommendations and retry failed provider queries on subsequent nights. Return structured area errors to MCP clients.

@@ -24,16 +24,17 @@ RUN apt-get update && \
 # Copy dependency files
 COPY pyproject.toml uv.lock ./
 
-# --- Shared data stage (runs download once, reused by test & production) ---
+# Verify the same reviewed catalog for both image targets and PyPI.
+# A nonempty mirror argument explicitly requests a fresh, fail-closed download.
 FROM base AS data
-
-RUN python -m pip install --no-cache-dir setuptools wheel && \
-    uv sync --frozen --no-install-project --no-dev && \
-    uv cache clean
-
+COPY src/data/objects.json src/data/objects.sha256 ./src/data/
 COPY scripts/download_data.py ./scripts/
-ARG SIMBAD_SERVER=simbad.harvard.edu
-RUN SIMBAD_SERVER=$SIMBAD_SERVER uv run python scripts/download_data.py
+ARG SIMBAD_SERVER=""
+RUN sha256sum -c src/data/objects.sha256 && \
+    if [ -n "$SIMBAD_SERVER" ]; then \
+        uv sync --frozen --no-install-project --no-dev && \
+        SIMBAD_SERVER="$SIMBAD_SERVER" uv run python scripts/download_data.py; \
+    fi
 
 # --- Test Stage ---
 FROM base AS test
@@ -45,13 +46,11 @@ RUN python -m pip install --no-cache-dir setuptools wheel && \
 
 # Copy application code
 COPY . .
+COPY --from=data /app/src/data/objects.json ./src/data/objects.json
 
 # Install project including dev dependencies
 RUN uv sync --frozen && \
     uv cache clean
-
-# Copy pre-downloaded catalog data from shared stage
-COPY --from=data /app/src/data/ ./src/data/
 
 # Run tests from the synced virtual environment.
 ENTRYPOINT ["pytest"]
@@ -67,14 +66,12 @@ RUN python -m pip install --no-cache-dir setuptools wheel && \
 
 # Copy application code
 COPY . .
+COPY --from=data /app/src/data/objects.json ./src/data/objects.json
 
 # Install project (non-editable) and clean cache
 RUN uv sync --frozen --no-dev --no-editable && \
     uv cache clean && \
     rm -f /app/.venv/.lock
-
-# Copy pre-downloaded catalog data from shared stage
-COPY --from=data /app/src/data/ ./src/data/
 
 # Copy supervisor configuration
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
